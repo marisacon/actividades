@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tierra Roja Autos</title>
+<meta name="claude:search" content="App móvil para pedir un auto con chofer en Misiones: el cliente elige vehículo, origen y destino, ve el costo calculado con el precio del combustible en Posadas y paga con Mercado Pago o tarjeta. Tiene un panel de coordinación con la planilla de viajes descargable en Excel. Paleta de tierra colorada, selva y yerba, con el mapa de Misiones como ícono.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálida, local, práctica — una app de remis misionera que se siente propia.
+   IDEA: el ticket/boleto de viaje sobre tierra colorada.
+   PICTURE: el formulario de pedido con el costo en vivo grande, sobre el mapa-ícono de Misiones.
+   COLOUR: tierra colorada #b5432a dominante, selva #24452f, flor de ibirá-pitá #e8b33a de acento, arena #f4ead8.
+   TYPE: Archivo 800 títulos / Archivo 400 texto. LAYOUT: una columna de app, 520px máx., barra inferior. */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead8,#1c120d);--card:light-dark(#fffaf1,#2a1b14);--ink:light-dark(#2b1a12,#f4e6d4);--mute:light-dark(#6e5546,#bfa591);--tierra:light-dark(#b5432a,#c9573c);--tierra2:light-dark(#8f2f1b,#e07a5c);--selva:light-dark(#24452f,#6fae7f);--yerba:light-dark(#7a8b3a,#a9bb63);--sol:#e8b33a;--line:light-dark(#e3d3bb,#3d2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px}
+.wrap{max-width:540px;margin:0 auto;padding:0 16px 110px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--tierra);color:#fff6ea;padding:18px 16px 26px;border-radius:0 0 28px 28px}
+.top .in{max-width:540px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:none;background:#fff6ea;border-radius:16px;display:grid;place-items:center;box-shadow:0 3px 0 var(--tierra2)}
+.top h1{font-size:26px}.top p{margin:2px 0 0;font-size:14px;opacity:.9}
+.tabs{display:flex;gap:6px;max-width:540px;margin:14px auto 0}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:rgba(255,246,234,.16);color:#fff6ea;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff6ea;color:var(--tierra2)}
+</style>
+<header class="top">
+  <div class="in">
+    <div class="logo" aria-hidden="true">
+      <svg width="46" height="46" viewBox="0 0 100 100"><path d="M8 93 19 87 30 80 40 71 48 61 55 51 61 40 68 29 74 19 80 9 88 11 94 20 93 33 87 43 79 50 71 59 61 69 49 78 36 86 22 94Z" fill="#b5432a"/><path d="M8 93 19 87 30 80 40 71 48 61 55 51 61 40 68 29 74 19 80 9" fill="none" stroke="#2f6f7e" stroke-width="4" stroke-linecap="round"/><path d="M60 62 70 48 82 32 88 20" fill="none" stroke="#24452f" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><circle cx="14" cy="88" r="5" fill="#e8b33a" stroke="#fff6ea" stroke-width="2"/></svg>
+    </div>
+    <div><h1>Tierra Roja Autos</h1><p>Autos con chofer en Posadas y toda Misiones</p></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-pedir" aria-selected="true">Pedir un auto</button>
+    <button role="tab" id="t-coord" class="hide" aria-selected="false">Coordinación</button>
+  </nav>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.card h2{font-size:20px;margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+input,select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trip label{margin:0;display:grid;place-items:center;align-content:center;text-align:center;min-height:56px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.trip label small{font-weight:400;font-size:13px;color:var(--mute)}
+.trip input{position:absolute;opacity:0;width:1px}
+.trip label:has(input:checked){border-color:var(--tierra);background:light-dark(#fbe9df,#3a2118)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600}.chk input{width:22px;min-height:22px}
+.cars{display:grid;gap:10px}
+.car{display:flex;gap:12px;align-items:center;padding:12px;border:2px solid var(--line);border-radius:16px;cursor:pointer;background:var(--bg)}
+.car input{position:absolute;opacity:0;width:1px}
+.car:has(input:checked){border-color:var(--tierra);background:light-dark(#fbe9df,#3a2118)}
+.car svg{flex:none}.car b{display:block}.car small{color:var(--mute);font-size:13px}
+.car .px{margin-left:auto;font-weight:800;white-space:nowrap;color:var(--tierra2)}
+</style>
+<main class="wrap">
+<section id="v-pedir">
+  <div class="card" id="quote" style="background:var(--selva);color:#f4ead8;border:0">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">
+      <span style="font-weight:600">Costo estimado del viaje</span>
+      <span id="q-km" style="font-size:14px;opacity:.85">—</span>
+    </div>
+    <div id="q-total" style="font-size:clamp(38px,11vw,52px);font-weight:800;line-height:1.05;margin:6px 0">$ 0</div>
+    <div id="q-det" style="font-size:14px;opacity:.9">Elegí origen, destino y vehículo.</div>
+    <div id="q-fuel" style="font-size:13px;opacity:.75;margin-top:8px"></div>
+  </div>
+
+  <form id="f" class="card" novalidate>
+    <h2>¿A dónde vamos?</h2>
+    <label for="orig">Origen</label><select id="orig"></select>
+    <label for="dest">Destino</label><select id="dest"></select>
+    <div id="kmBox" class="hide"><label for="kmMan">Distancia aproximada (km, solo ida)</label><input id="kmMan" type="number" min="1" inputmode="decimal" placeholder="Ej.: 25"></div>
+    <label>Tipo de viaje</label>
+    <div class="trip" role="radiogroup" aria-label="Tipo de viaje">
+      <label><input type="radio" name="tipo" value="ida" checked>Solo ida</label>
+      <label><input type="radio" name="tipo" value="iv">Ida y vuelta<small>mismo día</small></label>
+      <label><input type="radio" name="tipo" value="iv2">Ida y vuelta<small>otro día</small></label>
+    </div>
+    <div class="row">
+      <div><label for="fecha">Fecha de ida</label><input id="fecha" type="date"></div>
+      <div><label for="hora">Hora de ida</label><input id="hora" type="time" value="09:00"></div>
+    </div>
+    <div class="row hide" id="regBox">
+      <div><label for="fecha2">Fecha de regreso</label><input id="fecha2" type="date"></div>
+      <div><label for="hora2">Hora de regreso</label><input id="hora2" type="time" value="18:00"></div>
+    </div>
+
+    <h2 style="margin-top:22px">Elegí tu auto</h2>
+    <div class="cars" id="cars"></div>
+
+    <h2 style="margin-top:22px">Tus datos</h2>
+    <label for="nom">Nombre y apellido</label><input id="nom" autocomplete="name">
+    <div class="row">
+      <div><label for="tel">Teléfono</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="376 4…"></div>
+      <div><label for="pax">Pasajeros</label><input id="pax" type="number" min="1" value="1"></div>
+    </div>
+    <label for="nota">Indicaciones (opcional)</label><input id="nota" placeholder="Ej.: equipaje grande, silla de bebé">
+    <p id="err" role="alert" style="color:var(--tierra2);font-weight:600;min-height:1em;margin:12px 0 0"></p>
+  </form>
+
+<style>
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pay label{margin:0;display:grid;place-items:center;text-align:center;gap:4px;min-height:74px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.pay input{position:absolute;opacity:0;width:1px}
+.pay label:has(input:checked){border-color:var(--tierra);background:light-dark(#fbe9df,#3a2118)}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--tierra);color:#fff6ea;font-weight:800;font-size:18px;cursor:pointer;margin-top:16px;box-shadow:0 4px 0 var(--tierra2)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--tierra2)}
+.btn.mp{background:#009ee3;box-shadow:0 4px 0 #00679a}
+.btn.ghost{background:transparent;color:var(--tierra2);border:2px solid var(--tierra);box-shadow:none}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+  <div class="card">
+    <h2>Forma de pago</h2>
+    <div class="pay" role="radiogroup" aria-label="Forma de pago">
+      <label><input type="radio" name="pago" value="Mercado Pago" checked><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><ellipse cx="15" cy="11" rx="14" ry="10" fill="#009ee3"/><path d="M7 11c3-3 5-3 8 0s5 3 8 0" stroke="#fff" stroke-width="2" fill="none"/></svg>Mercado Pago</label>
+      <label><input type="radio" name="pago" value="Débito"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="2" width="28" height="18" rx="3" fill="#24452f"/><rect x="1" y="6" width="28" height="3" fill="#e8b33a"/></svg>Débito</label>
+      <label><input type="radio" name="pago" value="Crédito"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="2" width="28" height="18" rx="3" fill="#b5432a"/><rect x="5" y="12" width="8" height="4" rx="1" fill="#e8b33a"/></svg>Crédito</label>
+    </div>
+    <div id="cardBox" class="hide">
+      <label for="cnum">Número de tarjeta</label><input id="cnum" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23">
+      <label for="cname">Nombre como figura en la tarjeta</label><input id="cname" autocomplete="cc-name">
+      <div class="row">
+        <div><label for="cexp">Vencimiento</label><input id="cexp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"></div>
+        <div><label for="ccvv">Código</label><input id="ccvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"></div>
+      </div>
+      <div id="cuotasBox" class="hide"><label for="cuotas">Cuotas</label><select id="cuotas"><option value="1">1 pago</option><option value="3">3 cuotas</option><option value="6">6 cuotas</option></select></div>
+    </div>
+    <button class="btn mp" id="go" type="button">Pagar con Mercado Pago</button>
+    <p class="note">Modo demostración: no se realiza ningún cobro. Los datos de la tarjeta no se guardan; solo quedan registrados el medio de pago y los últimos 4 dígitos.</p>
+  </div>
+
+  <div class="card hide" id="ok" style="border:2px solid var(--yerba)">
+    <h2>¡Viaje solicitado!</h2>
+    <p id="okTxt" style="margin:6px 0 0"></p>
+    <button class="btn ghost" id="otro" type="button">Pedir otro viaje</button>
+  </div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg);border-radius:14px;padding:10px}.kpi b{display:block;font-size:clamp(18px,5vw,24px);white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mute)}td.n{text-align:right}
+td select{min-height:36px;padding:4px 6px;font-size:14px}
+.prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+</style>
+<section id="v-coord" class="hide">
+  <div class="card">
+    <h2>Planilla de viajes</h2>
+    <div class="kpis">
+      <div class="kpi"><b id="k-n">0</b><span>Solicitudes</span></div>
+      <div class="kpi"><b id="k-km">0</b><span>Km totales</span></div>
+      <div class="kpi"><b id="k-tot">$ 0</b><span>Facturado</span></div>
+    </div>
+    <button class="btn" id="xls" type="button">Descargar planilla (.xlsx)</button>
+    <button class="btn ghost" id="tsv" type="button">Copiar para pegar en Excel o Sheets</button>
+    <p class="note" id="sync"></p>
+  </div>
+  <div class="card">
+    <div class="scroll"><table id="tbl"><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Recorrido</th><th>Vehículo</th><th>Km</th><th>Combustible</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="empty">Todavía no hay solicitudes.</p>
+  </div>
+  <div class="card">
+    <h2>Precios del combustible en Posadas</h2>
+    <div class="prices" id="prices"></div>
+    <div class="row">
+      <div><label for="p-band">Bajada de bandera</label><input id="p-band" type="number" min="0"></div>
+      <div><label for="p-km">Tarifa por km</label><input id="p-km" type="number" min="0"></div>
+    </div>
+    <label for="p-fecha">Fecha del relevamiento</label><input id="p-fecha" type="date">
+    <label for="p-fuente">Fuente</label><input id="p-fuente">
+    <button class="btn" id="savep" type="button">Guardar precios</button>
+    <p class="note">Valores iniciales: estaciones YPF de Posadas, relevamiento del 3/12/2026 (Economis). Bajada de bandera y tarifa por km son valores de ejemplo: ajustalos a los de tu servicio.</p>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const LUG=[['Posadas — Centro',-27.367,-55.896],['Posadas — Terminal de ómnibus',-27.398,-55.941],['Aeropuerto de Posadas',-27.386,-55.971],['Posadas — Costanera',-27.360,-55.905],['Garupá',-27.481,-55.829],['Candelaria',-27.460,-55.745],['Santa Ana',-27.367,-55.583],['San Ignacio',-27.255,-55.540],['Apóstoles',-27.910,-55.753],['Oberá',-27.487,-55.120],['Jardín América',-27.043,-55.227],['Montecarlo',-26.566,-54.757],['Eldorado',-26.404,-54.616],['Puerto Iguazú',-25.598,-54.573]];
+const AUTOS=[
+ {id:'eco',n:'Económico',m:'Fiat Cronos o similar',pax:4,f:'super',r:13,c:'#b5432a'},
+ {id:'sed',n:'Sedán confort',m:'Toyota Corolla o similar',pax:4,f:'infinia',r:12,c:'#24452f'},
+ {id:'fam',n:'Familiar 7 lugares',m:'Chevrolet Spin o similar',pax:7,f:'super',r:10,c:'#7a8b3a'},
+ {id:'pick',n:'Camioneta',m:'Toyota Hilux o similar',pax:4,f:'d500',r:9,c:'#8f2f1b'},
+ {id:'van',n:'Combi',m:'Mercedes Sprinter o similar',pax:15,f:'idiesel',r:7,c:'#2f6f7e'}];
+const FN={super:'Nafta Súper',infinia:'Infinia Nafta',d500:'Diesel 500',idiesel:'Infinia Diesel'};
+const DEF={super:2166,infinia:2316,d500:2202,idiesel:2446,bandera:3500,km:650,fecha:'2026-12-03',fuente:'Economis — relevamiento en estaciones YPF de Posadas'};
+let P={...DEF},viajes=[],db=null,user=null,uid=null,isCoord=false,local=true;
+
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+P={...DEF,...ls.get('trp',{})};viajes=ls.get('trv',[]);
+
+const opt=LUG.map((l,i)=>`<option value="${i}">${esc(l[0])}</option>`).join('');
+$('#orig').innerHTML=opt;$('#dest').innerHTML=opt+'<option value="x">Otro destino (ingresar km)</option>';$('#dest').value='9';
+const d=new Date();$('#fecha').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const carSvg=c=>`<svg width="54" height="30" viewBox="0 0 54 30" aria-hidden="true"><path d="M4 20 8 11c1-3 3-4 6-4h20c3 0 5 1 7 4l6 7c2 0 3 1 3 3v3H4z" fill="${c}"/><path d="M15 9h9v7H11zM27 9h7l5 7H27z" fill="#f4ead8" opacity=".85"/><circle cx="15" cy="24" r="4.5" fill="#2b1a12"/><circle cx="40" cy="24" r="4.5" fill="#2b1a12"/><circle cx="15" cy="24" r="1.8" fill="#e8b33a"/><circle cx="40" cy="24" r="1.8" fill="#e8b33a"/></svg>`;
+function renderCars(){const sel=document.querySelector('input[name=auto]:checked')?.value||'eco';
+ $('#cars').innerHTML=AUTOS.map(a=>`<label class="car"><input type="radio" name="auto" value="${a.id}" ${a.id===sel?'checked':''}>${carSvg(a.c)}<span><b>${a.n}</b><small>${a.m} · hasta ${a.pax} pas. · ${FN[a.f]}</small></span><span class="px" data-px="${a.id}"></span></label>`).join('')}
+renderCars();
+
+const tipo=()=>document.querySelector('input[name=tipo]:checked').value;
+const TIPO={ida:'Solo ida',iv:'Ida y vuelta (mismo día)',iv2:'Ida y vuelta (otro día)'};
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[1]-a[1]),dp=r(b[2]-a[2]);const h=Math.sin(dl/2)**2+Math.cos(r(a[1]))*Math.cos(r(b[1]))*Math.sin(dp/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function kmIda(){const o=+$('#orig').value,dv=$('#dest').value;
+ if(dv==='x')return Math.max(0,parseFloat($('#kmMan').value)||0);
+ const k=hav(LUG[o],LUG[+dv])*1.3;return o===+dv?0:Math.max(3,k)}
+function cotizar(aid){const a=AUTOS.find(x=>x.id===aid);let km=kmIda();if(tipo()!=='ida')km*=2;
+ const litros=km/a.r,comb=litros*P[a.f],serv=km?(+P.bandera+km*P.km):0;return{a,km,litros,comb,serv,total:comb+serv}}
+function upd(){$('#regBox').classList.toggle('hide',tipo()!=='iv2');if(tipo()==='iv2'&&!$('#fecha2').value)$('#fecha2').value=$('#fecha').value;$('#kmBox').classList.toggle('hide',$('#dest').value!=='x');
+ const q=cotizar(document.querySelector('input[name=auto]:checked').value);
+ for(const a of AUTOS){const e=document.querySelector(`[data-px="${a.id}"]`);if(e)e.textContent=q.km?money(cotizar(a.id).total):''}
+ $('#q-total').textContent=money(q.total);
+ $('#q-km').textContent=q.km?`${q.km.toFixed(1).replace('.',',')} km${tipo()!=='ida'?' (ida y vuelta)':''}`:'—';
+ $('#q-det').textContent=q.km?`${q.a.n} · combustible ${money(q.comb)} (${q.litros.toFixed(1).replace('.',',')} l) + servicio ${money(q.serv)}`:'Elegí un origen y un destino distintos.';
+ $('#q-fuel').textContent=`${FN[q.a.f]} en Posadas: ${money(P[q.a.f])}/litro · actualizado ${P.fecha.split('-').reverse().join('/')}`;
+ const m=document.querySelector('input[name=pago]:checked').value;
+ $('#cardBox').classList.toggle('hide',m==='Mercado Pago');$('#cuotasBox').classList.toggle('hide',m!=='Crédito');
+ $('#go').className='btn'+(m==='Mercado Pago'?' mp':'');
+ $('#go').textContent=m==='Mercado Pago'?`Pagar ${money(q.total)} con Mercado Pago`:`Pagar ${money(q.total)} con ${m.toLowerCase()}`}
+document.addEventListener('input',e=>{if(e.target.closest('#v-pedir'))upd()});document.addEventListener('change',e=>{if(e.target.closest('#v-pedir'))upd()});
+$('#cnum').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,19).replace(/(\d{4})(?=\d)/g,'$1 ')});
+$('#cexp').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);e.target.value=v});
+const luhn=n=>{let s=0,alt=false;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(alt){x*=2;if(x>9)x-=9}s+=x;alt=!alt}return n.length>=13&&s%10===0};
+const marca=n=>/^4/.test(n)?'Visa':/^5[1-5]|^2[2-7]/.test(n)?'Mastercard':/^3[47]/.test(n)?'American Express':/^589562/.test(n)?'Naranja':/^(50|6)/.test(n)?'Maestro/Cabal':'Tarjeta';
+
+$('#go').addEventListener('click',async()=>{
+ const err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({behavior:'smooth',block:'center'})};$('#err').textContent='';
+ const aid=document.querySelector('input[name=auto]:checked').value,q=cotizar(aid);
+ if(!q.km)return err('Elegí un origen y un destino distintos (o ingresá los km).');
+ if(!$('#nom').value.trim())return err('Falta tu nombre.');
+ if($('#tel').value.replace(/\D/g,'').length<8)return err('Revisá el teléfono.');
+ const pax=+$('#pax').value||1;if(pax>q.a.pax)return err(`El ${q.a.n.toLowerCase()} lleva hasta ${q.a.pax} pasajeros. Elegí un vehículo más grande.`);
+ if(tipo()==='iv2'&&(!$('#fecha2').value||($('#fecha2').value+$('#hora2').value)<=($('#fecha').value+$('#hora').value)))return err('La fecha y hora de regreso tienen que ser posteriores a la ida.');
+ const medio=document.querySelector('input[name=pago]:checked').value;let detPago=medio;
+ if(medio!=='Mercado Pago'){const n=$('#cnum').value.replace(/\D/g,'');if(!luhn(n))return err('El número de tarjeta no es válido.');
+  const [mm,aa]=$('#cexp').value.split('/').map(Number);const hoy=new Date();if(!mm||mm>12||!aa||new Date(2000+aa,mm,1)<=hoy)return err('Revisá el vencimiento.');
+  if(!/^\d{3,4}$/.test($('#ccvv').value))return err('Revisá el código de seguridad.');if(!$('#cname').value.trim())return err('Falta el nombre de la tarjeta.');
+  detPago=`${medio} ${marca(n)} ****${n.slice(-4)}`+(medio==='Crédito'?` · ${$('#cuotas').value} cuota(s)`:'')}
+ const dv=$('#dest').value,v={id:Date.now().toString(36).toUpperCase(),creado:new Date().toLocaleString('es-AR'),fecha:$('#fecha').value,hora:$('#hora').value,
+  cliente:$('#nom').value.trim(),tel:$('#tel').value.trim(),pax,origen:LUG[+$('#orig').value][0],destino:dv==='x'?`Otro (${$('#kmMan').value} km)`:LUG[+dv][0],
+  idaVuelta:tipo()!=='ida',tipoViaje:TIPO[tipo()],regreso:tipo()==='iv2'?`${$('#fecha2').value.split('-').reverse().join('/')} ${$('#hora2').value}`:(tipo()==='iv'?'Mismo día':''),vehiculo:`${q.a.n} (${q.a.m})`,km:+q.km.toFixed(1),combustible:FN[q.a.f],precioLitro:P[q.a.f],litros:+q.litros.toFixed(2),
+  costoComb:Math.round(q.comb),servicio:Math.round(q.serv),total:Math.round(q.total),pago:detPago,estadoPago:'Aprobado (demo)',estado:'Pendiente',nota:$('#nota').value.trim()};
+ $('#go').disabled=true;$('#go').textContent='Procesando pago…';
+ try{await guardar(v);
+  $('#okTxt').textContent=`Pedido N.º ${v.id}: ${v.vehiculo}, ${v.origen} → ${v.destino}, el ${v.fecha.split('-').reverse().join('/')} a las ${v.hora} (${v.tipoViaje}${v.tipoViaje.includes('otro')?', regreso '+v.regreso:''}). Pagaste ${money(v.total)} con ${v.pago}. El coordinador te va a llamar al ${v.tel} para confirmar el chofer.`;
+  $('#f').classList.add('hide');$('#go').closest('.card').classList.add('hide');$('#quote').classList.add('hide');$('#ok').classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'})}
+ catch(e){err('No se pudo registrar el pedido. Probá de nuevo en unos segundos.')}
+ $('#go').disabled=false;upd()});
+$('#otro').addEventListener('click',()=>{['#f','#quote'].forEach(s=>$(s).classList.remove('hide'));$('#go').closest('.card').classList.remove('hide');$('#ok').classList.add('hide');['#cnum','#ccvv','#cexp','#nota'].forEach(s=>$(s).value='');upd()});
+
+async function guardar(v){
+ if(db&&uid){const ref=db.doc('viajes/'+uid),s=await ref.get();const lista=s.exists?[...(s.data().lista||[])]:[];lista.push(v);await ref.set({lista});}
+ else{viajes.push(v);ls.set('trv',viajes);renderCoord()}}
+
+// Coordinación
+function tab(w){$('#t-pedir').setAttribute('aria-selected',w==='pedir');$('#t-coord').setAttribute('aria-selected',w==='coord');
+ $('#v-pedir').classList.toggle('hide',w!=='pedir');$('#v-coord').classList.toggle('hide',w!=='coord')}
+$('#t-pedir').addEventListener('click',()=>tab('pedir'));$('#t-coord').addEventListener('click',()=>tab('coord'));
+function renderPrices(){$('#prices').innerHTML=Object.keys(FN).map(k=>`<div><label for="p-${k}">${FN[k]} ($/l)</label><input id="p-${k}" type="number" min="0" value="${esc(P[k])}"></div>`).join('');
+ $('#p-band').value=P.bandera;$('#p-km').value=P.km;$('#p-fecha').value=P.fecha;$('#p-fuente').value=P.fuente}
+const ESTADOS=['Pendiente','Chofer asignado','En viaje','Finalizado','Cancelado'];
+function renderCoord(){const L=[...viajes].sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+ $('#tbl tbody').innerHTML=L.map(v=>`<tr><td>${esc(v.id)}</td><td>${esc(v.fecha.split('-').reverse().join('/'))} ${esc(v.hora)}</td><td>${esc(v.cliente)}<br><small>${esc(v.tel)} · ${esc(v.pax)} pas.</small></td><td>${esc(v.origen)} → ${esc(v.destino)}${v.idaVuelta?`<br><small>${esc(v.tipoViaje||'Ida y vuelta')}${v.regreso&&v.regreso!=='Mismo día'?' · regreso '+esc(v.regreso):''}</small>`:''}</td><td>${esc(v.vehiculo.split(' (')[0])}</td><td class="n">${esc(v.km)}</td><td class="n">${money(v.costoComb)}</td><td class="n"><b>${money(v.total)}</b></td><td>${esc(v.pago)}</td><td><select data-id="${esc(v.id)}" data-u="${esc(v._u||'')}">${ESTADOS.map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('');
+ $('#empty').classList.toggle('hide',L.length>0);
+ const ok=L.filter(v=>v.estado!=='Cancelado');$('#k-n').textContent=L.length;
+ $('#k-km').textContent=Math.round(ok.reduce((s,v)=>s+v.km,0)).toLocaleString('es-AR');$('#k-tot').textContent=money(ok.reduce((s,v)=>s+v.total,0))}
+$('#tbl').addEventListener('change',async e=>{const s=e.target.closest('select');if(!s)return;const id=s.dataset.id,u=s.dataset.u;
+ if(db&&u){const ref=db.doc('viajes/'+u),snap=await ref.get();if(!snap.exists)return;const lista=(snap.data().lista||[]).map(v=>v.id===id?{...v,estado:s.value}:v);await ref.set({lista})}
+ else{viajes=viajes.map(v=>v.id===id?{...v,estado:s.value}:v);ls.set('trv',viajes);renderCoord()}});
+$('#savep').addEventListener('click',async()=>{const n={...P};for(const k of Object.keys(FN))n[k]=+$('#p-'+k).value||P[k];
+ n.bandera=+$('#p-band').value||0;n.km=+$('#p-km').value||0;n.fecha=$('#p-fecha').value||P.fecha;n.fuente=$('#p-fuente').value;
+ P=n;ls.set('trp',P);upd();$('#savep').textContent='Guardando…';
+ try{if(db)await db.doc('config/precios').set(P);$('#savep').textContent='Precios guardados ✓'}catch(e){$('#savep').textContent='No se pudo guardar'}
+ setTimeout(()=>$('#savep').textContent='Guardar precios',2000)});
+const COLS=[['N.º','id'],['Registrado','creado'],['Fecha viaje','fecha'],['Hora','hora'],['Cliente','cliente'],['Teléfono','tel'],['Pasajeros','pax'],['Origen','origen'],['Destino','destino'],['Tipo de viaje','tipoViaje'],['Regreso','regreso'],['Vehículo','vehiculo'],['Km','km'],['Combustible','combustible'],['Precio litro','precioLitro'],['Litros','litros'],['Costo combustible','costoComb'],['Servicio','servicio'],['Total','total'],['Medio de pago','pago'],['Estado del pago','estadoPago'],['Estado','estado'],['Indicaciones','nota']];
+const filas=()=>viajes.map(v=>COLS.map(([,k])=>k==='tipoViaje'?(v[k]||(v.idaVuelta?'Ida y vuelta':'Solo ida')):v[k]??''));
+$('#tsv').addEventListener('click',async()=>{const t=[COLS.map(c=>c[0]),...filas()].map(r=>r.map(x=>String(x).replace(/\t|\n/g,' ')).join('\t')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('#tsv').textContent='Copiado: pegalo en la planilla ✓'}catch(e){$('#tsv').textContent='No se pudo copiar'}setTimeout(()=>$('#tsv').textContent='Copiar para pegar en Excel o Sheets',2500)});
+$('#xls').addEventListener('click',async()=>{
+ if(!window.XLSX){$('#sync').textContent='La librería de planillas todavía se está cargando.';return}
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([COLS.map(c=>c[0]),...filas()]);ws['!cols']=COLS.map(c=>({wch:Math.max(10,c[0].length+2)}));
+ XLSX.utils.book_append_sheet(wb,ws,'Viajes');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Valor'],...Object.keys(FN).map(k=>[FN[k]+' ($/l)',P[k]]),['Bajada de bandera',P.bandera],['Tarifa por km',P.km],['Fecha relevamiento',P.fecha],['Fuente',P.fuente]]),'Tarifas');
+ const data=new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})),name=`viajes-${new Date().toLocaleDateString('es-AR').replace(/\//g,'-')}.xlsx`;
+ try{const dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:name,data:new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
+ catch(e){$('#sync').textContent='La descarga no se completó. Podés usar "Copiar para pegar en Excel o Sheets".'}});
+
+renderPrices();renderCoord();upd();
+$('#sync').textContent='Modo local: las solicitudes se guardan solo en este dispositivo.';
+
+(async()=>{
+ if(!window.claude?.use){$('#t-coord').classList.remove('hide');return}
+ try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
+ if(!db){$('#t-coord').classList.remove('hide');return}
+ uid=user?await user.id():null;local=false;
+ try{isCoord=user?!!(await user.canEdit()):false}catch(e){isCoord=false}
+ db.doc('config/precios').onSnapshot(s=>{if(s.exists){P={...DEF,...s.data()};renderPrices();upd()}},()=>{});
+ if(isCoord){$('#t-coord').classList.remove('hide');viajes=[];renderCoord();
+  const t=setTimeout(()=>$('#sync').textContent='No se pueden leer las solicitudes todavía. Revisá la conexión.',10000);
+  db.collection('viajes').onSnapshot(s=>{clearTimeout(t);viajes=s.docs.flatMap(d=>(d.data().lista||[]).map(v=>({...v,_u:d.id})));renderCoord();
+   $('#sync').textContent='Sincronizado: ves en vivo los pedidos de todos los clientes.'},e=>{clearTimeout(t);$('#sync').textContent='Se perdió la conexión con la base de datos.'})}
+})();
+}
+</script>
+</body>
+</html>
